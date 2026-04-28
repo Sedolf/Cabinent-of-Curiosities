@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Cabinet of Curiosities</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;600;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Inconsolata:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --dark:#1A0A07;--brass:#C9962A;--brl:#E8B84B;--brd:#7A5A12;
+  --amb:#F5C842;--parch:#E8D5A0;--pard:#C4A96A;--ink:#1C1008;--cream:#F2E8C8;
+  --cop:#B87333;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--dark);font-family:'EB Garamond',serif;color:var(--parch);min-height:100vh;overflow-x:hidden;}
+.screen{display:none;min-height:100vh;}
+.screen.active{display:flex;flex-direction:column;}
+
+/* TITLE */
+#title-screen{background:radial-gradient(ellipse at 50% 30%,#3D1A08 0%,#1A0A07 60%,#0D0503 100%);align-items:center;justify-content:center;position:relative;overflow:hidden;}
+#title-screen::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23C9962A' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");}
+.cg{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(249,180,50,.15) 0%,transparent 70%);animation:flicker 3s infinite alternate;}
+.cg:nth-child(1){width:300px;height:300px;top:-50px;left:-50px;}
+.cg:nth-child(2){width:250px;height:250px;top:-30px;right:-30px;animation-delay:1s;}
+.cg:nth-child(3){width:200px;height:200px;bottom:80px;left:8%;animation-delay:.5s;}
+.cg:nth-child(4){width:200px;height:200px;bottom:80px;right:8%;animation-delay:1.5s;}
+@keyframes flicker{0%{opacity:.6;transform:scale(1)}50%{opacity:.85;transform:scale(1.04)}100%{opacity:.65;transform:scale(.98)}}
+.tc{text-align:center;z-index:10;padding:40px;}
+.to{font-size:13px;letter-spacing:8px;text-transform:uppercase;color:var(--brass);margin-bottom:18px;opacity:.8;}
+.tm{font-family:'Cinzel Decorative',serif;font-size:clamp(26px,5vw,52px);color:var(--amb);text-shadow:0 0 40px rgba(249,180,50,.5);line-height:1.2;margin-bottom:8px;animation:tglow 4s ease-in-out infinite alternate;}
+@keyframes tglow{from{text-shadow:0 0 30px rgba(249,180,50,.4)}to{text-shadow:0 0 70px rgba(249,180,50,.75)}}
+.ts{font-family:'Cinzel',serif;font-size:clamp(11px,1.6vw,16px);letter-spacing:5px;color:var(--pard);margin-bottom:44px;text-transform:uppercase;opacity:.7;}
+.tdiv{width:280px;height:1px;background:linear-gradient(90deg,transparent,var(--brass),transparent);margin:0 auto 36px;}
+.btn-p{font-family:'Cinzel',serif;font-size:15px;letter-spacing:3px;text-transform:uppercase;background:linear-gradient(135deg,var(--brd),var(--brass),var(--brd));color:var(--ink);border:1px solid var(--brl);padding:15px 46px;cursor:pointer;transition:all .3s;clip-path:polygon(10px 0%,calc(100% - 10px) 0%,100% 50%,calc(100% - 10px) 100%,10px 100%,0% 50%);}
+.btn-p:hover{background:linear-gradient(135deg,var(--brass),var(--brl),var(--brass));box-shadow:0 0 30px rgba(201,150,42,.5);}
+
+/* CABINET */
+#cabinet-screen{background:radial-gradient(ellipse at 50% 0%,#3D1A08 0%,#1A0A07 55%,#0D0503 100%);}
+.cab-head{text-align:center;padding:28px 20px 16px;background:linear-gradient(180deg,rgba(42,15,10,.98) 0%,transparent 100%);}
+.cab-title{font-family:'Cinzel Decorative',serif;font-size:clamp(17px,3vw,28px);color:var(--amb);letter-spacing:3px;text-shadow:0 0 20px rgba(249,180,50,.35);}
+.cab-sub{font-size:13px;color:var(--brd);letter-spacing:2px;margin-top:5px;font-family:'Cinzel',serif;}
+.cab-scroll{flex:1;overflow-y:auto;padding-bottom:40px;}
+.ptg{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:14px;padding:12px 24px 20px;max-width:1100px;margin:0 auto;}
+.pt-card{background:linear-gradient(160deg,#2A1408 0%,#1A0A07 100%);border:1px solid var(--brd);padding:20px 15px 15px;cursor:pointer;transition:all .3s cubic-bezier(.25,.8,.25,1);position:relative;overflow:hidden;}
+.pt-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--brass),transparent);opacity:0;transition:opacity .3s;}
+.pt-card:hover::before{opacity:1;}
+.pt-card:hover{border-color:var(--brass);transform:translateY(-3px);box-shadow:0 8px 30px rgba(0,0,0,.5),0 0 20px rgba(201,150,42,.12);}
+.pt-icon{font-size:30px;margin-bottom:10px;display:block;}
+.pt-name{font-family:'Cinzel',serif;font-size:13px;font-weight:600;color:var(--amb);margin-bottom:5px;line-height:1.3;}
+.pt-desc{font-size:12px;color:var(--pard);line-height:1.5;font-style:italic;}
+.pt-lvl{margin-top:9px;font-family:'Cinzel',serif;font-size:10px;letter-spacing:2px;color:var(--brd);text-transform:uppercase;}
+.pt-lvl span{color:var(--brass);}
+
+/* PUZZLE SCREEN */
+#puzzle-screen{background:var(--dark);}
+.puz-header{display:flex;align-items:center;gap:12px;padding:13px 20px;background:rgba(42,15,10,.97);border-bottom:1px solid var(--brd);position:sticky;top:0;z-index:100;}
+#btn-back{font-family:'Cinzel',serif;font-size:11px;letter-spacing:2px;color:var(--brass);background:none;border:1px solid var(--brd);padding:7px 15px;cursor:pointer;transition:all .2s;text-transform:uppercase;}
+#btn-back:hover{border-color:var(--brass);color:var(--amb);}
+.puz-htitle{font-family:'Cinzel Decorative',serif;font-size:clamp(12px,2vw,18px);color:var(--amb);flex:1;}
+.puz-lvl-badge{font-family:'Cinzel',serif;font-size:11px;letter-spacing:2px;color:var(--brd);background:rgba(201,150,42,.08);border:1px solid rgba(201,150,42,.2);padding:5px 12px;text-transform:uppercase;white-space:nowrap;}
+.puz-content{flex:1;overflow-y:auto;padding:24px 20px;}
+.puz-frame{max-width:860px;margin:0 auto;}
+.puz-badge{font-family:'Cinzel',serif;font-size:10px;letter-spacing:4px;color:var(--brd);text-transform:uppercase;margin-bottom:5px;text-align:center;}
+.puz-name{font-family:'Cinzel Decorative',serif;font-size:clamp(15px,2.5vw,24px);color:var(--amb);text-align:center;text-shadow:0 0 20px rgba(249,180,50,.3);margin-bottom:6px;}
+.puz-flavor{font-style:italic;font-size:13px;color:var(--pard);text-align:center;max-width:480px;margin:0 auto 18px;line-height:1.6;}
+.puz-divider{width:100%;height:1px;background:linear-gradient(90deg,transparent,var(--brd),transparent);margin-bottom:20px;}
+.puz-area{background:linear-gradient(160deg,#1A0A07,#0D0503);border:1px solid var(--brd);padding:22px;position:relative;}
+.puz-inst{background:rgba(201,150,42,.05);border-left:2px solid var(--brd);padding:10px 14px;margin-bottom:18px;font-size:12px;color:var(--pard);line-height:1.7;}
+.puz-inst b{color:var(--brass);font-family:'Cinzel',serif;font-size:11px;letter-spacing:1px;}
+.btn-next{font-family:'Cinzel',serif;font-size:12px;letter-spacing:2px;padding:10px 26px;background:rgba(201,150,42,.12);border:1px solid var(--brass);color:var(--brass);cursor:pointer;transition:all .2s;text-transform:uppercase;margin-top:14px;display:none;}
+.btn-next:hover{background:rgba(201,150,42,.25);}
+.btn-reset{font-family:'Cinzel',serif;font-size:11px;letter-spacing:2px;padding:8px 18px;background:rgba(184,115,51,.08);border:1px solid var(--cop);color:var(--cop);cursor:pointer;transition:all .2s;text-transform:uppercase;margin-left:8px;}
+.btn-reset:hover{background:rgba(184,115,51,.18);}
+.btn-check{font-family:'Cinzel',serif;font-size:12px;letter-spacing:2px;padding:9px 22px;background:rgba(201,150,42,.1);border:1px solid var(--brass);color:var(--brass);cursor:pointer;transition:all .2s;text-transform:uppercase;margin-top:12px;}
+.btn-check:hover{background:rgba(201,150,42,.2);}
+.msg{margin-top:14px;padding:12px 16px;font-size:13px;line-height:1.6;display:none;}
+.msg.ok{display:block;background:rgba(74,138,66,.12);border-left:2px solid #4a8a42;color:#7ac870;animation:fi .35s ease;}
+.msg.err{display:block;background:rgba(138,42,42,.12);border-left:2px solid #8a4a2a;color:#c87070;animation:fi .35s ease;}
+.msg.hint{display:block;background:rgba(201,150,42,.07);border-left:2px solid var(--brd);color:var(--pard);font-style:italic;}
+@keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.btn-hint{font-family:'Cinzel',serif;font-size:11px;letter-spacing:2px;color:var(--brd);background:none;border:1px solid rgba(201,150,42,.2);padding:7px 18px;cursor:pointer;transition:all .2s;text-transform:uppercase;margin-top:10px;display:inline-block;}
+.btn-hint:hover{color:var(--brass);border-color:var(--brd);}
+
+/* WATER SORT */
+.ws-tubes{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;align-items:flex-end;padding:10px;}
+.ws-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;}
+.ws-tube{width:44px;height:155px;border:2px solid var(--brd);border-radius:0 0 22px 22px;border-top:none;overflow:hidden;background:rgba(42,15,8,.6);transition:all .2s;display:flex;flex-direction:column;justify-content:flex-end;}
+.ws-tube.sel{border-color:var(--amb);box-shadow:0 0 14px rgba(249,180,50,.4);}
+.ws-tube.done{border-color:#4a8a42;}
+.ws-layer{width:100%;}
+.ws-lbl{font-family:'Cinzel',serif;font-size:10px;color:var(--brd);}
+
+/* SCRAMBLE */
+.tile-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:12px 0;}
+.s-tile{width:42px;height:42px;background:rgba(201,150,42,.1);border:1px solid var(--brd);display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-size:18px;color:var(--amb);cursor:pointer;transition:all .15s;user-select:none;}
+.s-tile:hover{background:rgba(201,150,42,.2);border-color:var(--brass);}
+.s-tile.used{opacity:.2;pointer-events:none;}
+.a-tile{width:42px;height:42px;background:rgba(42,15,8,.8);border:1px solid rgba(201,150,42,.3);display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-size:18px;color:var(--amb);cursor:pointer;border-style:dashed;}
+.a-tile.filled{border-style:solid;border-color:var(--brd);}
+.btn-submit{font-family:'Cinzel',serif;font-size:12px;letter-spacing:2px;padding:10px 26px;background:rgba(201,150,42,.1);border:1px solid var(--brass);color:var(--brass);cursor:pointer;transition:all .2s;text-transform:uppercase;}
+.btn-submit:hover{background:rgba(201,150,42,.22);}
+
+/* WORD MATCH */
+.wm-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.wm-col-lbl{font-family:'Cinzel',serif;font-size:10px;letter-spacing:3px;color:var(--brd);text-transform:uppercase;margin-bottom:4px;}
+.wm-col{display:flex;flex-direction:column;gap:8px;}
+.wm-item{padding:10px 14px;background:rgba(42,15,8,.6);border:1px solid rgba(201,150,42,.2);font-size:13px;color:var(--parch);cursor:pointer;transition:all .2s;line-height:1.4;user-select:none;}
+.wm-item:hover{border-color:var(--brd);}
+.wm-item.sel{border-color:var(--amb);background:rgba(249,180,50,.1);color:var(--amb);}
+.wm-item.matched{border-color:#4a8a42;background:rgba(74,138,66,.12);color:#7ac870;pointer-events:none;}
+
+/* CROSSWORD */
+.wc-tbl{border-collapse:collapse;margin:0 auto;}
+.wc-cell{width:34px;height:34px;border:1px solid rgba(201,150,42,.2);background:rgba(42,15,8,.5);position:relative;}
+.wc-cell.blk{background:#060201;border-color:#111;}
+.wc-cell input{position:absolute;inset:0;width:100%;height:100%;background:transparent;border:none;text-align:center;font-family:'Cinzel',serif;font-size:16px;color:var(--amb);text-transform:uppercase;outline:none;cursor:pointer;}
+.wc-cell.ok input{color:#7ac870;}
+.wc-cell.bad input{color:#c87070;}
+.wc-cell-n{position:absolute;top:1px;left:2px;font-size:8px;color:var(--brd);font-family:'Inconsolata',monospace;pointer-events:none;z-index:1;}
+.wc-clues{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;}
+.wc-clues h4{font-family:'Cinzel',serif;font-size:11px;letter-spacing:3px;color:var(--brass);text-transform:uppercase;margin-bottom:8px;}
+.wc-clue{font-size:12px;color:var(--pard);line-height:1.7;}
+
+/* MATCHSTICK */
+.ms-eq{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;padding:10px 0;}
+.ms-dg{display:flex;flex-direction:column;align-items:center;padding:4px;}
+.ms-sg{position:relative;width:36px;height:58px;}
+.seg{position:absolute;background:rgba(201,150,42,.18);transition:all .2s;cursor:pointer;border-radius:2px;}
+.seg.on{background:var(--amb);box-shadow:0 0 6px rgba(249,180,50,.4);}
+.seg:hover{opacity:.7;}
+.seg.t,.seg.m,.seg.b{left:5px;width:24px;height:4px;}
+.seg.t{top:0;}.seg.m{top:27px;}.seg.b{bottom:0;}
+.seg.tl,.seg.bl{left:1px;width:4px;height:22px;}
+.seg.tl{top:5px;}.seg.bl{bottom:5px;}
+.seg.tr,.seg.br{right:1px;width:4px;height:22px;}
+.seg.tr{top:5px;}.seg.br{bottom:5px;}
+.ms-op{font-family:'Cinzel Decorative',serif;font-size:28px;color:var(--amb);padding:0 4px;align-self:center;}
+.ms-eq-sign{font-family:'Cinzel Decorative',serif;font-size:28px;color:var(--brd);padding:0 4px;align-self:center;}
+.ms-info{font-size:12px;color:var(--pard);font-family:'Cinzel',serif;letter-spacing:1px;text-align:center;margin-top:8px;}
+
+/* NONOGRAM */
+.ng-tbl{border-collapse:collapse;margin:0 auto;}
+.ng-clue{font-family:'Inconsolata',monospace;font-size:11px;color:var(--brass);padding:1px 3px;text-align:center;min-width:20px;}
+.ng-cell{width:26px;height:26px;border:1px solid rgba(201,150,42,.18);cursor:pointer;background:rgba(42,15,8,.4);}
+.ng-cell.filled{background:var(--amb);border-color:var(--brass);}
+.ng-cell.marked{background:transparent;position:relative;}
+.ng-cell.marked::after{content:'×';color:var(--brd);font-size:14px;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;}
+.ng-cell:hover:not(.filled):not(.marked){background:rgba(201,150,42,.14);}
+
+/* SOKOBAN */
+.sk-grid{display:inline-block;}
+.sk-row{display:flex;}
+.sk-cell{width:40px;height:40px;border:1px solid rgba(201,150,42,.08);display:flex;align-items:center;justify-content:center;font-size:20px;}
+.sk-cell.W{background:#060201;color:var(--brd);}
+.sk-cell.F{background:rgba(42,15,8,.4);}
+.sk-cell.G{background:rgba(201,150,42,.08);}
+.sk-cell.B{background:rgba(184,115,51,.25);}
+.sk-cell.BD{background:rgba(74,138,66,.25);}
+.sk-cell.P{background:rgba(249,180,50,.08);}
+.sk-ctrl{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:12px;}
+.sk-row-c{display:flex;gap:4px;}
+.sk-btn{width:38px;height:38px;background:rgba(201,150,42,.08);border:1px solid var(--brd);color:var(--brass);font-size:14px;cursor:pointer;transition:all .15s;}
+.sk-btn:hover{background:rgba(201,150,42,.18);border-color:var(--brass);}
+
+/* ORACLE */
+.or-q{font-size:17px;line-height:1.85;color:var(--cream);font-style:italic;text-align:center;margin-bottom:20px;padding:0 8px;}
+.or-opts{display:flex;flex-direction:column;gap:9px;}
+.or-opt{background:rgba(42,15,8,.6);border:1px solid rgba(201,150,42,.18);padding:11px 16px;cursor:pointer;font-size:13px;color:var(--parch);transition:all .2s;text-align:left;display:flex;align-items:flex-start;gap:10px;line-height:1.45;}
+.or-opt:hover{border-color:var(--brd);color:var(--cream);}
+.or-opt.ok{border-color:#4a8a42;background:rgba(74,138,66,.13);color:#7ac870;}
+.or-opt.bad{border-color:#8a4a2a;background:rgba(138,42,42,.13);color:#c87070;}
+.or-opt.dis{pointer-events:none;}
+.or-lt{font-family:'Cinzel',serif;font-size:11px;color:var(--brd);min-width:18px;}
+
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:rgba(42,15,8,.5);}
+::-webkit-scrollbar-thumb{background:var(--brd);border-radius:3px;}
+@media(max-width:580px){
+  .ptg{grid-template-columns:repeat(2,1fr);gap:10px;padding:8px 10px;}
+  .wm-grid{grid-template-columns:1fr;}
+  .wc-clues{grid-template-columns:1fr;}
+  .sk-cell{width:34px;height:34px;font-size:17px;}
+  .ws-tube{width:36px;height:130px;}
+}
+</style>
+</head>
+<body>
+
+<div id="title-screen" class="screen active">
+  <div class="cg"></div><div class="cg"></div><div class="cg"></div><div class="cg"></div>
+  <div class="tc">
+    <div class="to">An Anthology of Puzzles</div>
+    <h1 class="tm">The Cabinet<br>of Curiosities</h1>
+    <div class="ts">∞ Levels &nbsp;·&nbsp; 8 Puzzle Arts &nbsp;·&nbsp; Pure Craft</div>
+    <div class="tdiv"></div>
+    <p style="font-size:14px;color:var(--pard);font-style:italic;max-width:400px;margin:0 auto 36px;line-height:1.9;">
+      Eight puzzle traditions, each with endless chambers.<br>
+      Every level holds its own answer.<br>
+      The cabinet never runs dry.
+    </p>
+    <button class="btn-p" id="btn-open">Open the Cabinet</button>
+  </div>
+</div>
+
+<div id="cabinet-screen" class="screen">
+  <div class="cab-head">
+    <div class="cab-title">The Cabinet of Curiosities</div>
+    <div class="cab-sub">Each chamber runs infinitely deep — progress is saved</div>
+  </div>
+  <div class="cab-scroll">
+    <div class="ptg" id="pt-grid"></div>
+  </div>
+</div>
+
+<div id="puzzle-screen" class="screen">
+  <div class="puz-header">
+    <button id="btn-back">← Cabinet</button>
+    <div class="puz-htitle" id="ph-title">Puzzle</div>
+    <div class="puz-lvl-badge" id="ph-level">Level 1</div>
+  </div>
+  <div class="puz-content">
+    <div class="puz-frame" id="puz-frame"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+// ── helpers ──────────────────────────────────────────────────
+function $(id){return document.getElementById(id);}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');}
+function rng(seed){let s=seed|0;return function(){s=(Math.imul(1664525,s)+1013904223)|0;return(s>>>0)/4294967296;};}
+function shuffle(a,r){const b=[...a];for(let i=b.length-1;i>0;i--){const j=0|(r()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+function pick(a,r){return a[0|(r()*a.length)];}
+function setMsg(id,txt,type){const e=$(id);if(!e)return;e.textContent=txt;e.className='msg'+(type?' '+type:'');}
+function showNext(id){const e=$(id);if(e){e.style.display='inline-block';}}
+
+// ── saved progress ───────────────────────────────────────────
+let saved=JSON.parse(localStorage.getItem('coc4')||'{}');
+function getLvl(id){return saved[id]||1;}
+function bumpLvl(id){saved[id]=(saved[id]||1)+1;localStorage.setItem('coc4',JSON.stringify(saved));}
+
+// ── game definitions ─────────────────────────────────────────
+const GAMES=[
+  {id:'watersort', name:"The Alchemist's Flasks",   icon:'🧪',desc:'Sort coloured waters into pure vessels. No colour may rest above a different hue.'},
+  {id:'scramble',  name:"The Scribe's Jumble",      icon:'🔤',desc:'Letters cast to the wind. Reassemble the hidden word before the ink dries.'},
+  {id:'wordmatch', name:"The Scholar's Pairing",    icon:'🔗',desc:'Every term craves its definition. Draw the threads between them.'},
+  {id:'wordcross', name:"The Cartographer's Grid",  icon:'✝', desc:'Fill the grid across and down until the pattern is whole.'},
+  {id:'matchstick',name:"The Machinist's Equations",icon:'🔥',desc:'Move exactly one matchstick to make the false equation true.'},
+  {id:'nonogram',  name:"The Weaver's Pattern",     icon:'🕸',desc:'Row and column clues hide a picture. Fill the cells to reveal it.'},
+  {id:'sokoban',   name:"The Locksmith's Dilemma",  icon:'🔐',desc:'Push every seal onto its target. You may push but never pull.'},
+  {id:'oracle',    name:"The Oracle's Riddle",      icon:'🔮',desc:'The obvious answer is always the trap. Think past the surface.'},
+];
+
+let CG=null,CL=1;
+
+// ── cabinet ──────────────────────────────────────────────────
+function showCabinet(){
+  $('pt-grid').innerHTML=GAMES.map(g=>`
+    <div class="pt-card" data-game="${g.id}">
+      <span class="pt-icon">${g.icon}</span>
+      <div class="pt-name">${g.name}</div>
+      <div class="pt-desc">${g.desc}</div>
+      <div class="pt-lvl">Level <span>${getLvl(g.id)}</span> &nbsp;·&nbsp; ∞ ahead</div>
+    </div>`).join('');
+  show('cabinet-screen');
+}
+
+$('pt-grid').addEventListener('click',function(e){
+  const card=e.target.closest('.pt-card');
+  if(card) startGame(card.dataset.game);
+});
+
+function startGame(id){
+  CG=id; CL=getLvl(id);
+  const gm=GAMES.find(g=>g.id===id);
+  $('ph-title').textContent=gm.name;
+  $('ph-level').textContent='Level '+CL;
+  show('puzzle-screen');
+  buildPuzzle(id,CL);
+}
+
+function nextLevel(){
+  bumpLvl(CG); CL++;
+  $('ph-level').textContent='Level '+CL;
+  buildPuzzle(CG,CL);
+}
+
+function buildPuzzle(id,lvl){
+  if(id==='sokoban') document.removeEventListener('keydown',skKey);
+  switch(id){
+    case'watersort': buildWS(lvl);break;
+    case'scramble':  buildSCR(lvl);break;
+    case'wordmatch': buildWM(lvl);break;
+    case'wordcross': buildWC(lvl);break;
+    case'matchstick':buildMS(lvl);break;
+    case'nonogram':  buildNG(lvl);break;
+    case'sokoban':   buildSK(lvl);break;
+    case'oracle':    buildOR(lvl);break;
+  }
+}
+
+function frame(name,flavor,inst,body,hint){
+  return`<div class="puz-badge">Puzzle Challenge</div>
+<div class="puz-name">${name}</div>
+${flavor?`<div class="puz-flavor">${flavor}</div>`:''}
+<div class="puz-divider"></div>
+<div class="puz-area">
+  ${inst?`<div class="puz-inst"><b>Instructions</b><br>${inst}</div>`:''}
+  ${body}
+</div>
+${hint?`<button class="btn-hint" id="btn-hint-tog">Reveal Hint</button><div class="msg hint" id="hint-box" style="display:none">${hint}</div>`:''}`;}
+
+// wire title button
+$('btn-open').addEventListener('click', showCabinet);
+$('btn-back').addEventListener('click', function(){
+  if(CG==='sokoban') document.removeEventListener('keydown',skKey);
+  showCabinet();
+});
+
+// hint toggle — delegated
+document.addEventListener('click',function(e){
+  if(e.target && e.target.id==='btn-hint-tog'){
+    e.target.style.display='none';
+    $('hint-box').style.display='block';
+  }
+  if(e.target && e.target.id==='btn-next-lvl') nextLevel();
+});
+
+// ════════════════════════════════════════════════════════════
+// 1. WATER SORT
+// ════════════════════════════════════════════════════════════
+const WCOLS=[
+  {h:'#C0392B'},{h:'#2980B9'},{h:'#27AE60'},{h:'#D4AC0D'},
+  {h:'#8E44AD'},{h:'#16A085'},{h:'#CA6F1E'},{h:'#5D6D7E'}
+];
+let wsS=null;
+function buildWS(lvl){
+  const r=rng(lvl*7919+3);
+  const nc=Math.min(3+Math.floor(lvl/2),7),cap=4;
+  const cols=shuffle(WCOLS.slice(0,nc),r);
+  let tubes=[];
+  for(let i=0;i<nc;i++) tubes.push(Array(cap).fill(cols[i]));
+  for(let i=0;i<2;i++) tubes.push([]);
+  for(let it=0;it<70+lvl*5;it++){
+    const ne=tubes.map((t,i)=>t.length>0?i:-1).filter(i=>i>=0);
+    if(ne.length<2) break;
+    const fi=pick(ne,r);
+    const opts=tubes.map((t,i)=>(i!==fi&&t.length<cap)?i:-1).filter(i=>i>=0);
+    if(!opts.length) continue;
+    tubes[pick(opts,r)].push(tubes[fi].pop());
+  }
+  wsS={tubes:tubes.map(t=>[...t]),cap,sel:-1};
+  $('puz-frame').innerHTML=frame("The Alchemist's Flasks",`Level ${lvl} — ${nc} colours`,
+    'Click a tube to select, then click another to pour. Only matching colours (or empty) may receive.',
+    `<div id="ws-body"></div><div class="msg" id="ws-msg"></div><button class="btn-next" id="btn-next-lvl">Next Level →</button>`,
+    'Pour the fullest tube into an empty one first to create room.');
+  wsRender();
+  $('ws-body').addEventListener('click',function(e){
+    const w=e.target.closest('.ws-wrap');
+    if(w) wsClick(+w.dataset.ti);
+  });
+}
+function wsRender(){
+  const el=$('ws-body');if(!el||!wsS)return;
+  const{tubes,cap,sel}=wsS;
+  const solved=tubes.every(t=>t.length===0||(t.length===cap&&t.every(c=>c===t[0])));
+  let h='<div class="ws-tubes">';
+  tubes.forEach((tube,ti)=>{
+    const isSel=sel===ti,done=tube.length===cap&&tube.length>0&&tube.every(c=>c===tube[0]);
+    h+=`<div class="ws-wrap" data-ti="${ti}"><div class="ws-tube${isSel?' sel':''}${done?' done':''}">`;
+    const layers=Array(cap).fill(null);tube.forEach((c,i)=>layers[i]=c);
+    for(let i=cap-1;i>=0;i--)
+      h+=`<div class="ws-layer" style="height:${100/cap}%;background:${layers[i]?layers[i].h:'transparent'}"></div>`;
+    h+=`</div><div class="ws-lbl">${ti+1}</div></div>`;
+  });
+  h+='</div>';el.innerHTML=h;
+  if(solved){setMsg('ws-msg','✦ All vessels are pure. The alchemist is satisfied.','ok');showNext('btn-next-lvl');}
+}
+function wsClick(ti){
+  if(!wsS)return;
+  const{tubes,cap}=wsS;
+  if(wsS.sel===-1){if(tubes[ti].length>0){wsS.sel=ti;wsRender();}return;}
+  const fr=wsS.sel;
+  if(fr===ti){wsS.sel=-1;wsRender();return;}
+  const ft=tubes[fr],tt=tubes[ti];
+  if(!ft.length){wsS.sel=-1;wsRender();return;}
+  const tc=ft[ft.length-1],top=tt.length?tt[tt.length-1]:null;
+  if(tt.length<cap&&(top===null||top===tc)){
+    while(ft.length&&ft[ft.length-1]===tc&&tt.length<cap) tt.push(ft.pop());
+    setMsg('ws-msg','','');
+  }else setMsg('ws-msg','These colours do not align — choose a compatible vessel.','err');
+  wsS.sel=-1;wsRender();
+}
+
+// ════════════════════════════════════════════════════════════
+// 2. WORD SCRAMBLE
+// ════════════════════════════════════════════════════════════
+const WORDS=[
+  {w:'CABINET',h:'A piece of furniture with drawers'},{w:'PUZZLE',h:'A problem designed to test ingenuity'},
+  {w:'MYSTERY',h:'Something unexplained or secret'},{w:'ALCHEMY',h:'Medieval forerunner of chemistry'},
+  {w:'CIPHER',h:'A secret or disguised way of writing'},{w:'ENIGMA',h:'A person or thing that is mysterious'},
+  {w:'LABYRINTH',h:'A complicated network of passages'},{w:'COMPASS',h:'An instrument for finding direction'},
+  {w:'SEXTANT',h:'Navigation instrument using star angles'},{w:'VELLUM',h:'Fine parchment from animal skin'},
+  {w:'TAXONOMY',h:'Classification of organisms'},{w:'FOSSIL',h:'Preserved remains of ancient life'},
+  {w:'SPECTRUM',h:'Band of colours from dispersed light'},{w:'THEOREM',h:'A proposition proved by logic'},
+  {w:'PARADOX',h:'A statement that contradicts itself'},{w:'CATALYST',h:'Something that triggers a reaction'},
+  {w:'PRISM',h:'Transparent body that disperses light'},{w:'CODEX',h:'An ancient manuscript in book form'},
+  {w:'VORTEX',h:'A mass of fluid spinning rapidly'},{w:'ENTROPY',h:'Degradation into disorder'},
+  {w:'SYMMETRY',h:'Exact correspondence of form'},{w:'ECLIPSE',h:'When one body obscures another'},
+  {w:'SOLSTICE',h:'When the sun reaches its highest'},{w:'ZENITH',h:'The highest point in the sky'},
+  {w:'NADIR',h:'The lowest point of something'},{w:'PENDULUM',h:'A weight hung to swing freely'},
+  {w:'HERBARIUM',h:'A collection of dried plants'},{w:'MERIDIAN',h:'A circle of longitude'},
+  {w:'FOLIO',h:'A large sheet of paper folded once'},{w:'APPARATUS',h:'Equipment for a particular purpose'},
+  {w:'ASTROLABE',h:'An ancient astronomical instrument'},{w:'ABACUS',h:'A counting frame with beads'},
+  {w:'OSMOSIS',h:'Passage of fluid through a membrane'},{w:'RESONANCE',h:'The quality of deep vibration'},
+  {w:'EQUINOX',h:'When day and night are equal length'},{w:'RELIC',h:'An object surviving from the past'},
+  {w:'PARCHMENT',h:'Material made from animal skin'},{w:'CHRONICLE',h:'A factual written account'},
+  {w:'FORMULAE',h:'Plural of formula'},{w:'CARTOGRAPHY',h:'The science of drawing maps'},
+];
+let scrS=null;
+function buildSCR(lvl){
+  const r=rng(lvl*5003+17);
+  const entry=WORDS[(lvl-1)%WORDS.length];
+  const word=entry.w;
+  let sc=shuffle([...word],r).join('');
+  if(sc===word) sc=[...word].reverse().join('');
+  scrS={word,tiles:[...sc].map((l,i)=>({l,id:i,used:false})),ans:[]};
+  $('puz-frame').innerHTML=frame("The Scribe's Jumble",`Level ${lvl} — unscramble the letters`,
+    'Click letter tiles to build your answer below. Click a placed tile to return it.',
+    `<div style="text-align:center">
+      <div style="font-family:'Cinzel',serif;font-size:26px;letter-spacing:10px;color:rgba(201,150,42,.25);margin:10px 0">${sc}</div>
+      <div style="font-family:'Cinzel',serif;font-size:11px;letter-spacing:3px;color:var(--brd);margin:8px 0">SHUFFLED LETTERS</div>
+      <div class="tile-row" id="scr-src"></div>
+      <div style="font-family:'Cinzel',serif;font-size:11px;letter-spacing:3px;color:var(--brd);margin:8px 0">YOUR ANSWER</div>
+      <div class="tile-row" id="scr-ans"></div>
+      <button class="btn-submit" id="btn-scr-sub">✦ Submit</button>
+      <div class="msg" id="scr-msg"></div>
+      <button class="btn-next" id="btn-next-lvl">Next Level →</button>
+    </div>`,`Hint: ${entry.h}`);
+  scrRender();
+  $('scr-src').addEventListener('click',e=>{const t=e.target.closest('.s-tile');if(t)scrPick(+t.dataset.id);});
+  $('scr-ans').addEventListener('click',e=>{const t=e.target.closest('.a-tile');if(t)scrRem(+t.dataset.pos);});
+  $('btn-scr-sub').addEventListener('click',scrCheck);
+}
+function scrRender(){
+  const src=$('scr-src'),ans=$('scr-ans');if(!src||!ans)return;
+  src.innerHTML=scrS.tiles.map(t=>`<div class="s-tile${t.used?' used':''}" data-id="${t.id}">${t.l}</div>`).join('');
+  let h='';
+  for(let i=0;i<scrS.word.length;i++){
+    const t=scrS.ans[i];
+    h+=t?`<div class="a-tile filled" data-pos="${i}">${t.l}</div>`:`<div class="a-tile" data-pos="${i}">&nbsp;</div>`;
+  }
+  ans.innerHTML=h;
+}
+function scrPick(id){const t=scrS.tiles.find(x=>x.id===id);if(!t||t.used||scrS.ans.length>=scrS.word.length)return;t.used=true;scrS.ans.push(t);scrRender();}
+function scrRem(pos){const t=scrS.ans[pos];if(!t)return;t.used=false;scrS.ans.splice(pos,1);scrRender();}
+function scrCheck(){
+  const g=scrS.ans.map(t=>t.l).join('');
+  if(g.length<scrS.word.length){setMsg('scr-msg','Place all letters first.','err');return;}
+  if(g===scrS.word){setMsg('scr-msg','✦ Correct! The word is: '+scrS.word,'ok');showNext('btn-next-lvl');}
+  else{setMsg('scr-msg','Not quite — try again.','err');scrS.ans.forEach(t=>t.used=false);scrS.ans=[];scrRender();}
+}
+
+// ════════════════════════════════════════════════════════════
+// 3. WORD MATCH
+// ════════════════════════════════════════════════════════════
+const PAIRS=[
+  ['ALCHEMIST','One who transforms base metals into gold'],
+  ['CARTOGRAPHER','One who draws maps of the world'],
+  ['ASTRONOMER','One who studies celestial bodies'],
+  ['BOTANIST','One who studies plant life and flora'],
+  ['GEOLOGIST','One who studies the Earth\'s rocks'],
+  ['ENTOMOLOGIST','One who studies insects'],
+  ['ARCHAEOLOGIST','One who studies ancient civilisations'],
+  ['NUMISMATIST','One who collects and studies coins'],
+  ['PHILOLOGIST','One who studies language and texts'],
+  ['APOTHECARY','A maker and seller of medicines'],
+  ['ARCHIVIST','One who maintains historical records'],
+  ['METALLURGIST','One who works with metals and ores'],
+  ['HERBALIST','One who studies medicinal plants'],
+  ['NAVIGATOR','One who plots courses across seas'],
+  ['SURVEYOR','One who measures land and boundaries'],
+  ['CLOCKMAKER','One who constructs timepieces'],
+  ['LAPIDARY','One who cuts and polishes gems'],
+  ['TAXIDERMIST','One who preserves animal specimens'],
+  ['ILLUMINATOR','One who decorates manuscripts'],
+  ['CRYPTOGRAPHER','One who writes secret codes'],
+  ['ORNITHOLOGIST','One who studies birds'],
+  ['ICHTHYOLOGIST','One who studies fish'],
+  ['METEOROLOGIST','One who studies weather'],
+  ['PALEONTOLOGIST','One who studies ancient fossils'],
+];
+let wmS=null;
+function buildWM(lvl){
+  const r=rng(lvl*3301+99);
+  const count=Math.min(3+Math.floor(lvl/3),6);
+  const start=((lvl-1)*2)%Math.max(1,PAIRS.length-count);
+  const ps=shuffle(PAIRS.slice(start,start+count+4),r).slice(0,count);
+  wmS={words:shuffle(ps.map(p=>p[0]),r),defs:shuffle(ps.map(p=>p[1]),r),map:Object.fromEntries(ps),matched:new Set(),selW:null,selD:null};
+  $('puz-frame').innerHTML=frame("The Scholar's Pairing",`Level ${lvl} — ${count} pairs to find`,
+    'Click a word on the left, then its definition on the right. A correct pair is permanently sealed.',
+    `<div class="wm-grid">
+      <div><div class="wm-col-lbl">Terms</div><div class="wm-col" id="wm-words"></div></div>
+      <div><div class="wm-col-lbl">Definitions</div><div class="wm-col" id="wm-defs"></div></div>
+    </div>
+    <div class="msg" id="wm-msg"></div><button class="btn-next" id="btn-next-lvl">Next Level →</button>`,
+    'Start with terms you recognise to narrow the remaining options.');
+  wmRender();
+  $('wm-words').addEventListener('click',e=>{const it=e.target.closest('.wm-item');if(it)wmSelW(it.dataset.val);});
+  $('wm-defs').addEventListener('click',e=>{const it=e.target.closest('.wm-item');if(it)wmSelD(it.dataset.val);});
+}
+function wmRender(){
+  const wc=$('wm-words'),dc=$('wm-defs');if(!wc||!dc)return;
+  wc.innerHTML=wmS.words.map(w=>`<div class="wm-item${wmS.matched.has(w)?' matched':''}${wmS.selW===w?' sel':''}" data-val="${w}">${w}</div>`).join('');
+  dc.innerHTML=wmS.defs.map(d=>{
+    const esc=d.replace(/"/g,'&quot;');
+    const isM=[...wmS.matched].some(w=>wmS.map[w]===d);
+    return`<div class="wm-item${isM?' matched':''}${wmS.selD===d?' sel':''}" data-val="${esc}">${d}</div>`;
+  }).join('');
+}
+function wmSelW(w){if(wmS.matched.has(w))return;wmS.selW=wmS.selW===w?null:w;wmTryMatch();wmRender();}
+function wmSelD(d){const def=d.replace(/&quot;/g,'"');if([...wmS.matched].some(w=>wmS.map[w]===def))return;wmS.selD=wmS.selD===def?null:def;wmTryMatch();wmRender();}
+function wmTryMatch(){
+  const{selW,selD}=wmS;if(!selW||!selD)return;
+  if(wmS.map[selW]===selD){
+    wmS.matched.add(selW);wmS.selW=null;wmS.selD=null;
+    setMsg('wm-msg','✦ Correct pairing sealed.','ok');
+    if(wmS.matched.size===Object.keys(wmS.map).length){
+      setTimeout(()=>{setMsg('wm-msg','✦ All pairs found. The scholar is impressed.','ok');showNext('btn-next-lvl');},300);
+    }
+  }else{
+    setMsg('wm-msg','These two do not correspond. Try another.','err');
+    setTimeout(()=>{wmS.selW=null;wmS.selD=null;wmRender();},700);
+  }
+}
+
+// ════════════════════════════════════════════════════════════
+// 4. CROSSWORD
+// ════════════════════════════════════════════════════════════
+const CWS=[
+  {g:[['C','A','B','I','N','E','T','#'],['#','L','#','#','#','#','#','#'],['P','C','I','P','H','E','R','#'],['#','H','#','U','#','#','#','#'],['#','E','#','Z','Z','L','E','#'],['#','M','#','Z','#','#','#','#'],['#','Y','#','L','O','C','K','#'],['#','#','#','E','#','#','#','#']],
+   ac:[{n:1,r:0,c:0,cl:'A mysterious piece of furniture (7)'},{n:3,r:2,c:0,cl:'A secret code (6)'},{n:5,r:6,c:3,cl:'A mechanism needing a key (4)'}],
+   dn:[{n:2,r:0,c:1,cl:'Ancient art of transformation (7)'},{n:4,r:2,c:3,cl:'A problem to challenge the mind (6)'}]},
+  {g:[['K','E','Y','#','#','#','#','#'],['#','N','#','#','#','#','#','#'],['#','I','N','K','W','E','L','L'],['#','G','#','#','#','#','#','#'],['M','M','A','P','#','#','#','#'],['#','A','#','P','O','L','L','#'],['#','#','#','I','#','#','#','#'],['#','#','#','S','T','A','R','#']],
+   ac:[{n:1,r:0,c:0,cl:'Opens a lock (3)'},{n:3,r:2,c:1,cl:'Container for ink on a desk (7)'},{n:5,r:4,c:0,cl:'A chart of territory (3)'},{n:7,r:7,c:3,cl:'A luminous point in the night sky (4)'}],
+   dn:[{n:2,r:0,c:1,cl:'A mystery or conundrum (6)'},{n:4,r:4,c:3,cl:'An ancient Greek city-state (5)'}]},
+  {g:[['#','#','C','#','#','#','#','#'],['L','O','C','K','#','#','#','#'],['#','#','O','#','G','#','#','#'],['#','#','D','I','A','L','#','#'],['#','#','E','#','Z','#','#','#'],['#','K','X','#','E','#','#','#'],['#','E','#','#','T','I','L','E'],['#','Y','#','#','T','#','#','#']],
+   ac:[{n:1,r:1,c:0,cl:'A fastening mechanism (4)'},{n:3,r:3,c:2,cl:'A rotating numbered face (4)'},{n:5,r:6,c:3,cl:'A flat covering piece (4)'}],
+   dn:[{n:2,r:0,c:2,cl:'An ancient manuscript book (5)'},{n:4,r:1,c:4,cl:'An official journal (7)'},{n:6,r:5,c:1,cl:'An instrument for a lock (3)'}]},
+  {g:[['S','E','A','L','#','#','#','#'],['#','C','#','O','R','A','C','E'],['#','L','#','R','#','#','A','#'],['#','I','N','K','#','#','S','#'],['#','P','#','#','#','#','E','#'],['#','S','T','A','R','S','#','#'],['#','E','#','#','#','#','#','#'],['#','#','#','#','#','#','#','#']],
+   ac:[{n:1,r:0,c:0,cl:'A wax mark on a document (4)'},{n:3,r:1,c:3,cl:'A contest of speed (4)'},{n:5,r:3,c:1,cl:'Dark fluid used for writing (3)'},{n:7,r:5,c:1,cl:'Plural luminous points in night sky (5)'}],
+   dn:[{n:2,r:0,c:1,cl:'When one body obscures another (7)'},{n:4,r:1,c:6,cl:'A container or instance (4)'}]},
+  {g:[['M','A','P','#','#','#','#','#'],['#','S','O','R','A','C','L','E'],['#','T','#','E','#','#','#','#'],['#','R','U','N','E','#','#','#'],['#','O','#','#','#','#','#','#'],['#','L','O','R','E','#','#','#'],['#','A','#','#','#','#','#','#'],['#','B','E','A','M','#','#','#']],
+   ac:[{n:1,r:0,c:0,cl:'A chart of the land (3)'},{n:3,r:1,c:1,cl:'A prophetic voice (6)'},{n:5,r:3,c:1,cl:'A mysterious carved symbol (4)'},{n:7,r:5,c:1,cl:'A body of traditional knowledge (4)'},{n:9,r:7,c:1,cl:'A ray of light (4)'}],
+   dn:[{n:2,r:0,c:1,cl:'An ancient astronomical device (9)'}]},
+];
+let wcS=null;
+function buildWC(lvl){
+  const puz=CWS[(lvl-1)%CWS.length];
+  const ug=puz.g.map(row=>row.map(c=>c==='#'?null:''));
+  wcS={puz,ug,lvl};
+  const nm={};[...puz.ac,...puz.dn].forEach(e=>{nm[`${e.r},${e.c}`]=e.n;});
+  let gh='<table class="wc-tbl">';
+  for(let r=0;r<puz.g.length;r++){
+    gh+='<tr>';
+    for(let c=0;c<puz.g[r].length;c++){
+      const ch=puz.g[r][c];
+      if(ch==='#'){gh+=`<td class="wc-cell blk"></td>`;continue;}
+      const n=nm[`${r},${c}`];
+      gh+=`<td class="wc-cell" id="wcc-${r}-${c}">${n?`<span class="wc-cell-n">${n}</span>`:''}<input maxlength="1" data-r="${r}" data-c="${c}" autocomplete="off" spellcheck="false"></td>`;
+    }
+    gh+='</tr>';
+  }
+  gh+='</table>';
+  const ach=puz.ac.filter(e=>e.cl).map(e=>`<div class="wc-clue"><b>${e.n}.</b> ${e.cl}</div>`).join('');
+  const dnh=puz.dn.filter(e=>e.cl).map(e=>`<div class="wc-clue"><b>${e.n}.</b> ${e.cl}</div>`).join('');
+  $('puz-frame').innerHTML=frame("The Cartographer's Grid",`Level ${lvl} — fill the crossword`,
+    'Type letters into white cells. Use the numbered clues below the grid.',
+    `<div style="overflow-x:auto">${gh}</div>
+    <div class="wc-clues"><div><h4>Across</h4>${ach}</div><div><h4>Down</h4>${dnh}</div></div>
+    <br><button class="btn-check" id="btn-wc-check">✦ Check Answers</button>
+    <button class="btn-reset" id="btn-wc-reset">⟳ Clear</button>
+    <div class="msg" id="wc-msg"></div><button class="btn-next" id="btn-next-lvl">Next Level →</button>`,
+    'Use crossing letters — a word you know reveals letters for others.');
+  document.querySelectorAll('.wc-cell input').forEach(inp=>{
+    inp.addEventListener('input',()=>{
+      const r=+inp.dataset.r,c=+inp.dataset.c;
+      wcS.ug[r][c]=inp.value.toUpperCase().slice(-1);inp.value=wcS.ug[r][c];
+    });
+  });
+  $('btn-wc-check').addEventListener('click',wcCheck);
+  $('btn-wc-reset').addEventListener('click',()=>buildWC(wcS.lvl));
+}
+function wcCheck(){
+  const{puz,ug}=wcS;let ok=true,cor=0,tot=0;
+  for(let r=0;r<puz.g.length;r++) for(let c=0;c<puz.g[r].length;c++){
+    if(puz.g[r][c]==='#') continue; tot++;
+    const cell=$(`wcc-${r}-${c}`);
+    if(ug[r][c]===puz.g[r][c]){cor++;if(cell)cell.className='wc-cell ok';}
+    else{ok=false;if(cell)cell.className='wc-cell bad';}
+  }
+  if(ok){setMsg('wc-msg','✦ The grid is complete and true.','ok');showNext('btn-next-lvl');}
+  else setMsg('wc-msg',`${cor} of ${tot} correct. Wrong cells shown in red.`,'err');
+}
+
+// ════════════════════════════════════════════════════════════
+// 5. MATCHSTICK
+// ════════════════════════════════════════════════════════════
+const SEG={0:[1,1,1,0,1,1,1],1:[0,0,1,0,0,1,0],2:[1,0,1,1,1,0,1],3:[1,0,1,1,0,1,1],
+           4:[0,1,1,1,0,1,0],5:[1,1,0,1,0,1,1],6:[1,1,0,1,1,1,1],7:[1,0,1,0,0,1,0],
+           8:[1,1,1,1,1,1,1],9:[1,1,1,1,0,1,1]};
+const SN=['t','tl','tr','m','bl','br','b'];
+const MPS=[
+  {eq:'5+3=6',hint:'Move one segment from the + sign to make it −'},
+  {eq:'6-1=8',hint:'The minus can become a plus with one segment'},
+  {eq:'5+5=4',hint:'Convert plus to minus and rethink the result'},
+  {eq:'3+3=9',hint:'Can the second 3 become a 6?'},
+  {eq:'1+1=3',hint:'3 minus one segment equals 2'},
+  {eq:'7+3=11',hint:'Can the 3 become a 4?'},
+  {eq:'9-1=6',hint:'6 needs two more segments to become 8'},
+  {eq:'5-3=1',hint:'1 can become 2 with one segment added'},
+  {eq:'8+0=7',hint:'Change the operator and the right side'},
+  {eq:'6+4=9',hint:'4 minus one segment is 3'},
+  {eq:'2+1=4',hint:'4 can become 3 by moving its top segment'},
+  {eq:'8-4=6',hint:'Can 6 become a different digit?'},
+];
+// answers derived by expected valid math after 1 move
+const MPA={
+  '5+3=6':'5-3=2','6-1=8':'6+1=7','5+5=4':'5-5=0','3+3=9':'3+6=9',
+  '1+1=3':'1+1=2','7+3=11':'7+4=11','9-1=6':'9-1=8','5-3=1':'5-3=2',
+  '8+0=7':'8-0=8','6+4=9':'6+3=9','2+1=4':'2+1=3','8-4=6':'8-4=4',
+};
+let msS=null;
+function buildMS(lvl){
+  const puz=MPS[(lvl-1)%MPS.length];
+  msS={puz,lvl,moved:null};
+  $('puz-frame').innerHTML=frame("The Machinist's Equations",`Level ${lvl} — move one matchstick`,
+    'The equation is <b>false</b>. Click a lit segment to lift a matchstick, then click an unlit segment to place it. Make it mathematically true.',
+    `<div id="ms-disp" style="text-align:center"></div>
+    <div class="ms-info" id="ms-info" style="margin-top:8px">Matchstick: <span id="ms-mc" style="color:var(--amb)">not moved yet</span></div>
+    <br><button class="btn-check" id="btn-ms-check">✦ Verify</button>
+    <button class="btn-reset" id="btn-ms-reset">⟳ Reset</button>
+    <div class="msg" id="ms-msg"></div><button class="btn-next" id="btn-next-lvl">Next Level →</button>`,
+    puz.hint);
+  msRender(puz.eq);
+  $('btn-ms-check').addEventListener('click',msCheck);
+  $('btn-ms-reset').addEventListener('click',()=>buildMS(msS.lvl));
+}
+function msRender(eq){
+  const el=$('ms-disp');if(!el)return;
+  const m=eq.match(/^(-?\d+)([\+\-])(\d+)=([-]?\d+)$/);if(!m)return;
+  let h='<div class="ms-eq">';
+  h+=msNum(m[1],'A');
+  h+=`<div class="ms-op">${m[2]==='+'?'+':'−'}</div>`;
+  h+=msNum(m[3],'B');
+  h+=`<div class="ms-eq-sign">=</div>`;
+  h+=msNum(m[4],'R');
+  h+='</div>';
+  el.innerHTML=h;
+  msS.parsed=m;
+  // attach segment listeners
+  el.querySelectorAll('.seg').forEach(s=>{
+    s.addEventListener('click',()=>msSeg(s.dataset.did,+s.dataset.si));
+  });
+}
+function msNum(str,pfx){
+  const neg=str[0]==='-';
+  const ds=neg?str.slice(1):str;
+  let h=neg?`<div class="ms-op" style="font-size:20px;margin-top:14px">−</div>`:'';
+  for(let i=0;i<ds.length;i++){
+    const d=+ds[i],sg=[...SEG[d]],id=`${pfx}${i}`;
+    h+=`<div class="ms-dg"><div class="ms-sg">`;
+    SN.forEach((nm,si)=>h+=`<div class="seg ${nm}${sg[si]?' on':''}" data-did="${id}" data-si="${si}"></div>`);
+    h+=`</div></div>`;
+  }
+  return h;
+}
+function msSeg(did,si){
+  const el=document.querySelector(`.seg[data-did="${did}"][data-si="${si}"]`);if(!el)return;
+  const on=el.classList.contains('on');
+  if(on){
+    if(msS.moved){setMsg('ms-msg','Only one matchstick may be moved. Reset to try again.','err');return;}
+    el.classList.remove('on');msS.moved={did,si};
+    $('ms-mc').textContent='lifted — place it somewhere';
+    setMsg('ms-msg','Matchstick lifted. Now click an unlit segment to place it.','hint');
+  }else{
+    if(!msS.moved){setMsg('ms-msg','First click a lit segment to lift a matchstick.','hint');return;}
+    el.classList.add('on');msS.moved=null;
+    $('ms-mc').textContent='placed — verify when ready';
+    setMsg('ms-msg','Matchstick placed. Press Verify.','hint');
+  }
+}
+function msReadNum(pfx,len){
+  let n='';
+  for(let i=0;i<len;i++){
+    const sg=SN.map((_,si)=>{
+      const el=document.querySelector(`.seg[data-did="${pfx}${i}"][data-si="${si}"]`);
+      return el&&el.classList.contains('on')?1:0;
+    });
+    const k=Object.keys(SEG).find(k=>SEG[k].join('')===sg.join(''));
+    if(k===undefined)return null;
+    n+=k;
+  }
+  return n===''?null:+n;
+}
+function msCheck(){
+  if(msS.moved){setMsg('ms-msg','Place the lifted matchstick first.','err');return;}
+  const m=msS.parsed;
+  const a=msReadNum('A',m[1].replace('-','').length);
+  const b=msReadNum('B',m[3].length);
+  const res=msReadNum('R',m[4].replace('-','').length);
+  if(a===null||b===null||res===null){setMsg('ms-msg','A digit is malformed. Reset and try again.','err');return;}
+  const opEl=$('ms-disp').querySelector('.ms-op');
+  const isPlus=opEl&&(opEl.textContent.trim()==='+');
+  const calc=isPlus?a+b:a-b;
+  if(calc===res){setMsg('ms-msg','✦ The equation is true! The machinist nods.','ok');showNext('btn-next-lvl');}
+  else{setMsg('ms-msg',`${a} ${isPlus?'+':'−'} ${b} = ${calc}, not ${res}. Still false — reset and try differently.`,'err');setTimeout(()=>buildMS(msS.lvl),1400);}
+}
+
+// ════════════════════════════════════════════════════════════
+// 6. NONOGRAM
+// ════════════════════════════════════════════════════════════
+let ngS=null;
+function buildNG(lvl){
+  const r=rng(lvl*6271+31);
+  const sz=lvl<=3?5:lvl<=7?7:lvl<=12?8:10;
+  const dn=0.42+Math.min(lvl*0.008,0.2);
+  const g=Array.from({length:sz},()=>Array.from({length:sz},()=>r()<dn?1:0));
+  const rc=g.map(row=>{const c=[];let n=0;row.forEach(v=>{if(v)n++;else{if(n){c.push(n);n=0;}}});if(n)c.push(n);return c.length?c:[0];});
+  const cc=Array.from({length:sz},(_,col)=>{const c=[];let n=0;for(let rr=0;rr<sz;rr++){if(g[rr][col])n++;else{if(n){c.push(n);n=0;}}}if(n)c.push(n);return c.length?c:[0];});
+  ngS={sz,g,rc,cc,ug:Array.from({length:sz},()=>Array(sz).fill(0)),lvl};
+  $('puz-frame').innerHTML=frame("The Weaver's Pattern",`Level ${lvl} — ${sz}×${sz} grid`,
+    'Left-click to fill a cell. Right-click to mark ×. Numbers show consecutive filled groups per row/column.',
+    `<div style="overflow-x:auto"><div id="ng-wrap" style="display:inline-block"></div></div><br>
+    <button class="btn-check" id="btn-ng-check">✦ Check</button>
+    <button class="btn-reset" id="btn-ng-reset">⟳ Clear</button>
+    <div class="msg" id="ng-msg"></div><button class="btn-next" id="btn-next-lvl">Next Level →</button>`,
+    'Rows or columns whose clues sum near the grid size have fewer valid arrangements — start there.');
+  ngRender();
+  $('btn-ng-check').addEventListener('click',ngCheck);
+  $('btn-ng-reset').addEventListener('click',()=>{ngS.ug=Array.from({length:ngS.sz},()=>Array(ngS.sz).fill(0));ngRender();});
+  $('ng-wrap').addEventListener('click',e=>{const c=e.target.closest('.ng-cell');if(c){const r=+c.dataset.r,col=+c.dataset.c;ngS.ug[r][col]=ngS.ug[r][col]===1?0:1;ngRender();}});
+  $('ng-wrap').addEventListener('contextmenu',e=>{e.preventDefault();const c=e.target.closest('.ng-cell');if(c){const r=+c.dataset.r,col=+c.dataset.c;ngS.ug[r][col]=ngS.ug[r][col]===2?0:2;ngRender();}});
+}
+function ngRender(){
+  const w=$('ng-wrap');if(!w||!ngS)return;
+  const{sz,rc,cc,ug}=ngS;
+  const mrc=Math.max(...rc.map(c=>c.length));
+  const mcc=Math.max(...cc.map(c=>c.length));
+  let h='<table class="ng-tbl">';
+  for(let ci=0;ci<mcc;ci++){
+    h+='<tr>';for(let ri=0;ri<mrc;ri++)h+='<td></td>';
+    for(let c=0;c<sz;c++){const a=cc[c],o=mcc-a.length;h+=`<td class="ng-clue">${ci>=o?a[ci-o]:''}</td>`;}
+    h+='</tr>';
+  }
+  for(let r=0;r<sz;r++){
+    h+='<tr>';const a=rc[r];
+    for(let ri=0;ri<mrc;ri++)h+=`<td class="ng-clue" style="text-align:right;padding-right:3px">${ri>=mrc-a.length?a[ri-(mrc-a.length)]:''}</td>`;
+    for(let c=0;c<sz;c++){const v=ug[r][c];h+=`<td class="ng-cell${v===1?' filled':v===2?' marked':''}" data-r="${r}" data-c="${c}"></td>`;}
+    h+='</tr>';
+  }
+  h+='</table>';w.innerHTML=h;
+}
+function ngCheck(){
+  let ok=true;
+  for(let r=0;r<ngS.sz&&ok;r++) for(let c=0;c<ngS.sz&&ok;c++) if((ngS.ug[r][c]===1?1:0)!==ngS.g[r][c])ok=false;
+  if(ok){setMsg('ng-msg','✦ The pattern is true. The weave is complete.','ok');showNext('btn-next-lvl');}
+  else setMsg('ng-msg','The threads do not align. Study the clues once more.','err');
+}
+
+// ════════════════════════════════════════════════════════════
+// 7. SOKOBAN
+// ════════════════════════════════════════════════════════════
+const SKL=[
+  {g:[['W','W','W','W','W'],['W','.','.','.','W'],['W','P','B','T','W'],['W','.','.','.','W'],['W','W','W','W','W']]},
+  {g:[['W','W','W','W','W','W','W'],['W','.','.','B','.','.',  'W'],['W','T','.','.','.','T','W'],['W','.','.','P','.','.',  'W'],['W','.','.','B','.','.',  'W'],['W','W','W','W','W','W','W']]},
+  {g:[['W','W','W','W','W','W'],['W','.','.','.','.',  'W'],['W','B','.','T','.',  'W'],['W','.','.','.','.','W'],['W','P','.','B','T','W'],['W','W','W','W','W','W']],rot:true},
+  {g:[['W','W','W','W','W','W','W'],['W','P','.','.','.','.',  'W'],['W','.','W','.','W','.',  'W'],['W','B','.','B','.','B',  'W'],['W','.','W','.','W','.',  'W'],['W','T','.','T','.','T',  'W'],['W','W','W','W','W','W','W']]},
+  {g:[['W','W','W','W','W','W','W','W'],['W','.','.','.','.','.','.','W'],['W','.','B','.','.','B','.','W'],['W','.','.','.','.','.','.','W'],['W','P','.','.','.','.','.','W'],['W','.','.','T','T','.','.','W'],['W','W','W','W','W','W','W','W']]},
+  {g:[['W','W','W','W','W','W'],['W','T','.','.','.','W'],['W','.','B','.','.',  'W'],['W','.','.','B','.','W'],['W','P','.','.','T','W'],['W','W','W','W','W','W']],rot:true},
+  {g:[['W','W','W','W','W','W','W'],['W','P','.','.','T','.','W'],['W','.','B','.','.','.',  'W'],['W','.','.','.','B','.',  'W'],['W','.','.','T','.','.',  'W'],['W','.','.','.','.','.',  'W'],['W','W','W','W','W','W','W']]},
+  {g:[['W','W','W','W','W','W','W','W'],['W','.','.','B','.','.','.',  'W'],['W','.','T','.','.','.','.',  'W'],['W','P','.','.','.','.','.',  'W'],['W','.','.','.','.','.','B',  'W'],['W','.','.','.','.','T','.',  'W'],['W','W','W','W','W','W','W','W']]},
+  {g:[['W','W','W','W','W','W','W'],['W','.','B','.','B','.','W'],['W','.','.','.','.','.',  'W'],['W','T','.','.','.','.','W'],['W','.','.','.','T','.','W'],['W','.','.','P','.','.','W'],['W','W','W','W','W','W','W']]},
+  {g:[['W','W','W','W','W','W','W','W'],['W','P','.','B','.','.','.','W'],['W','.','.','.','.','.','.','W'],['W','.','B','.','.','.','.','W'],['W','.','.','.','.','B','.','W'],['W','T','.','.','T','.','T','W'],['W','W','W','W','W','W','W','W']],rot:true},
+];
+let skS=null;
+function buildSK(lvl){
+  document.removeEventListener('keydown',skKey);
+  const ld=SKL[(lvl-1)%SKL.length];
+  skS=skParse(ld.g);skS.rot=ld.rot||false;skS.lvl=lvl;
+  $('puz-frame').innerHTML=frame("The Locksmith's Dilemma",`Level ${lvl} — push every 📦 onto a ◎`,
+    `Arrow keys or on-screen buttons to move. Push boxes, never pull.${ld.rot?' Rotate the room to shift gravity!':''}`,
+    `<div style="text-align:center">
+      <div id="sk-g" style="display:inline-block;margin-bottom:12px"></div>
+      <div class="sk-ctrl">
+        <div class="sk-row-c"><button class="sk-btn" id="sk-up">▲</button></div>
+        <div class="sk-row-c">
+          <button class="sk-btn" id="sk-lt">◀</button>
+          <button class="sk-btn" id="sk-dn">▼</button>
+          <button class="sk-btn" id="sk-rt">▶</button>
+        </div>
+        ${ld.rot?`<div class="sk-row-c" style="gap:8px;margin-top:6px">
+          <button class="sk-btn" style="width:auto;padding:0 12px" id="sk-rl">↺ Left</button>
+          <button class="sk-btn" style="width:auto;padding:0 12px" id="sk-rr">↻ Right</button>
+        </div>`:''}
+        <div style="margin-top:8px"><button class="btn-reset" id="btn-sk-reset">⟳ Reset</button></div>
+      </div>
+    </div>
+    <div class="msg" id="sk-msg"></div><button class="btn-next" id="btn-next-lvl">Next Level →</button>`,
+    'Think from the goal outward: where must the box end up? Approach it from the opposite side.');
+  skDraw();
+  document.addEventListener('keydown',skKey);
+  $('sk-up').addEventListener('click',()=>skMv(-1,0));
+  $('sk-dn').addEventListener('click',()=>skMv(1,0));
+  $('sk-lt').addEventListener('click',()=>skMv(0,-1));
+  $('sk-rt').addEventListener('click',()=>skMv(0,1));
+  if(ld.rot){
+    $('sk-rl').addEventListener('click',()=>skRot(-1));
+    $('sk-rr').addEventListener('click',()=>skRot(1));
+  }
+  $('btn-sk-reset').addEventListener('click',()=>buildSK(skS.lvl));
+}
+function skParse(L){
+  const rows=L.length,cols=L[0].length;let g=[],P=null,B=[],T=[];
+  for(let r=0;r<rows;r++){g[r]=[];for(let c=0;c<cols;c++){const ch=L[r][c];
+    if(ch==='W')g[r][c]='W';else if(ch==='P'){g[r][c]='.';P={r,c};}
+    else if(ch==='B'){g[r][c]='.';B.push({r,c});}
+    else if(ch==='T'){g[r][c]='T';T.push({r,c});}
+    else g[r][c]='.';}}
+  return{g,P,B,T,rows,cols};
+}
+function skDraw(){
+  const el=$('sk-g');if(!el||!skS)return;
+  const{g,P,B,T,rows,cols}=skS;
+  let h='<div class="sk-grid">';
+  for(let r=0;r<rows;r++){h+='<div class="sk-row">';
+    for(let c=0;c<cols;c++){
+      const ip=P.r===r&&P.c===c,ib=B.some(b=>b.r===r&&b.c===c),it=T.some(t=>t.r===r&&t.c===c),ct=g[r][c];
+      let cl,cn='';
+      if(ct==='W'){cl='W';cn='▪';}else if(ip){cl='P';cn='🧙';}
+      else if(ib&&it){cl='BD';cn='✅';}else if(ib){cl='B';cn='📦';}
+      else if(it){cl='G';cn='◎';}else cl='F';
+      h+=`<div class="sk-cell ${cl}">${cn}</div>`;
+    }h+='</div>';}
+  h+='</div>';el.innerHTML=h;
+}
+function skKey(e){
+  const m={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]};
+  if(m[e.key]){e.preventDefault();skMv(m[e.key][0],m[e.key][1]);}
+}
+function skMv(dr,dc){
+  if(!skS)return;
+  const{g,P,B,T,rows,cols}=skS;
+  const nr=P.r+dr,nc=P.c+dc;
+  if(nr<0||nr>=rows||nc<0||nc>=cols||g[nr][nc]==='W')return;
+  const bi=B.findIndex(b=>b.r===nr&&b.c===nc);
+  if(bi!==-1){
+    const br2=nr+dr,bc2=nc+dc;
+    if(br2<0||br2>=rows||bc2<0||bc2>=cols||g[br2][bc2]==='W'||B.some(b=>b.r===br2&&b.c===bc2))return;
+    B[bi]={r:br2,c:bc2};
+  }
+  P.r=nr;P.c=nc;skDraw();
+  if(T.length>0&&T.every(t=>B.some(b=>b.r===t.r&&b.c===t.c))){
+    document.removeEventListener('keydown',skKey);
+    setMsg('sk-msg','✦ All seals placed. The locksmith is satisfied.','ok');
+    showNext('btn-next-lvl');
+  }
+}
+function skRot(dir){
+  if(!skS)return;
+  const{g,P,B,T,rows,cols}=skS;
+  const nR=cols,nC=rows;
+  const nG=Array.from({length:nR},()=>Array(nC).fill('.'));
+  const tf=dir===1?(r,c)=>[c,rows-1-r]:(r,c)=>[nR-1-c,r];
+  for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){const[nr,nc]=tf(r,c);nG[nr][nc]=g[r][c];}
+  const[pr,pc]=tf(P.r,P.c);P.r=pr;P.c=pc;
+  B.forEach(b=>{const[nr,nc]=tf(b.r,b.c);b.r=nr;b.c=nc;});
+  T.forEach(t=>{const[nr,nc]=tf(t.r,t.c);t.r=nr;t.c=nc;});
+  skS.g=nG;skS.rows=nR;skS.cols=nC;skDraw();
+}
+
+// ════════════════════════════════════════════════════════════
+// 8. ORACLE
+// ════════════════════════════════════════════════════════════
+const ORS=[
+  {q:"A man walks into a bar and asks for water. The bartender pulls out a gun. The man says 'Thank you' and leaves. Why?",
+   opts:["He was a criminal — the gun reminded him to behave","The man had hiccups — the fright cured him; water was his original remedy","The bar was on fire and the gun was a signal flare","The bartender was his brother and it was a practiced joke"],
+   ans:1,ex:"The man had hiccups. He came in for water as a cure, but the shock of the gun cured him instead. His gratitude was entirely sincere."},
+  {q:"A woman shoots her husband, then holds him underwater for five minutes. Later they go out to dinner. How?",
+   opts:["She is a surgeon performing therapy","She is a photographer — she took his portrait and developed the film in a water tray","The husband is a trained diver and held his breath","She aimed poorly and the water was shallow"],
+   ans:1,ex:"'Shoots' means photographed. 'Holds underwater' means developing the negative in a darkroom chemical tray. Language was the trap."},
+  {q:"The more you take, the more you leave behind. What am I?",
+   opts:["Time","Footsteps","Breath","Memories"],
+   ans:1,ex:"Footsteps. Every step you take leaves a print behind you. The count of steps taken equals the count of prints left."},
+  {q:"A father and son are in a car crash. The father dies. At hospital the surgeon says: 'I cannot operate — this is my son.' How?",
+   opts:["The surgeon is the stepfather","The surgeon is the boy's mother","The boy has two fathers","The surgeon was speaking of a different accident"],
+   ans:1,ex:"The surgeon is the boy's mother. The puzzle exploits the unconscious assumption that surgeons are male."},
+  {q:"A boat is full of people yet there is not a single person on the boat. How?",
+   opts:["It is a ghost ship","Every person aboard is married — there are no single people","The boat sank and they treaded water","The people are below deck"],
+   ans:1,ex:"Not a single person — they are all married. 'Single' was the trap word."},
+  {q:"A man pushes his car to a hotel and immediately knows he is bankrupt. Why?",
+   opts:["His car needs expensive repairs","He is playing Monopoly and landed on a hotel","The hotel belongs to his creditor","He is lost and cannot afford a room"],
+   ans:1,ex:"He is playing Monopoly. The 'car' is his game piece. Landing on the hotel means paying rent he cannot afford."},
+  {q:"Who makes it has no need of it. Who buys it has no use for it. Who uses it does not know. What is it?",
+   opts:["A secret","A coffin","A mirror","A lock"],
+   ans:1,ex:"A coffin. The carpenter sells it. The family buys it. The occupant is placed within it and is unaware."},
+  {q:"I have cities but no houses, mountains but no trees, water but no fish, roads but no cars. What am I?",
+   opts:["A dream","A map","A painting","A folk tale"],
+   ans:1,ex:"A map. All those things exist on it as symbols, but none of the real physical objects are present."},
+  {q:"Forward I am heavy. Backward I am not. What am I?",
+   opts:["An anchor","The word TON — backward it spells NOT","A heart","A stone"],
+   ans:1,ex:"The word TON. Spelled forward it is a unit of great weight. Spelled backward it becomes NOT — the negation of weight."},
+  {q:"I speak without a mouth, hear without ears, have no body, yet come alive with wind. What am I?",
+   opts:["A ghost","An echo","A storm","A whisper"],
+   ans:1,ex:"An echo. It repeats sound (speaks) without a mouth, is perceived without ears, has no body, and needs moving air to exist."},
+  {q:"The more you remove from me, the larger I become. What am I?",
+   opts:["A shadow","A hole","A secret","A debt"],
+   ans:1,ex:"A hole. Every piece of material you remove makes the hole itself larger. Object and absence are perfectly inverted."},
+  {q:"A man lives on the 30th floor. Every morning he rides the lift to the ground floor. In the evening he rides to the 15th floor and walks up. Why?",
+   opts:["He visits patients on the 15th floor","He is too short to reach the button for floor 30","He enjoys the exercise","The lift only goes to 15 in the evenings"],
+   ans:1,ex:"He is too short to reach the button for floor 30. He can reach ground floor (low) and floor 15, but not 30."},
+];
+let orS=null;
+function buildOR(lvl){
+  const rid=ORS[(lvl-1)%ORS.length];
+  orS={rid,answered:false};
+  const opts=rid.opts.map((o,i)=>`<div class="or-opt" data-i="${i}"><span class="or-lt">${String.fromCharCode(65+i)}.</span><span>${o}</span></div>`).join('');
+  $('puz-frame').innerHTML=frame("The Oracle's Riddle",`Level ${lvl} — think past the obvious`,
+    'Read carefully. One answer is precisely correct. The others exploit your assumptions.',
+    `<div class="or-q">"${rid.q}"</div>
+    <div class="or-opts" id="or-opts">${opts}</div>
+    <div class="msg" id="or-msg"></div><button class="btn-next" id="btn-next-lvl">Next Level →</button>`,
+    'Ask yourself: which word in the riddle carries a hidden second meaning?');
+  $('or-opts').addEventListener('click',function(e){
+    const opt=e.target.closest('.or-opt');
+    if(opt&&!orS.answered) orPick(+opt.dataset.i);
+  });
+}
+function orPick(i){
+  if(orS.answered)return;
+  document.querySelectorAll('.or-opt').forEach(o=>o.classList.add('dis'));
+  const el=document.querySelector(`.or-opt[data-i="${i}"]`);
+  if(i===orS.rid.ans){
+    el.classList.add('ok');orS.answered=true;
+    setMsg('or-msg','✦ Correct. '+orS.rid.ex,'ok');
+    showNext('btn-next-lvl');
+  }else{
+    el.classList.add('bad');
+    setMsg('or-msg','That is the intended trap. One word in the riddle has a hidden second meaning.','err');
+    setTimeout(()=>{document.querySelectorAll('.or-opt').forEach(o=>{if(!o.classList.contains('bad'))o.classList.remove('dis');});},900);
+  }
+}
+
+})(); // end IIFE
+</script>
+</body>
+</html>
